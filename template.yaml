@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Relay timetable backend
+Parameters:
+  AdminKey:
+    Type: String
+    NoEcho: true
+    MinLength: 20
+Globals:
+  Function:
+    Runtime: python3.12
+    Timeout: 20
+    MemorySize: 256
+    Environment:
+      Variables:
+        PARTICIPANTS_TABLE: !Ref ParticipantsTable
+        SCHEDULE_TABLE: !Ref ScheduleTable
+        ADMIN_KEY: !Ref AdminKey
+Resources:
+  ParticipantsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: participantId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: participantId
+          KeyType: HASH
+  ScheduleTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: slotIndex
+          AttributeType: N
+      KeySchema:
+        - AttributeName: slotIndex
+          KeyType: HASH
+  RelayApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: ['*']
+        AllowHeaders: [content-type, x-admin-key]
+        AllowMethods: [GET, POST, PUT, OPTIONS]
+  RelayFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: app.handler
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ParticipantsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ScheduleTable
+      Events:
+        ParticipantsGet:
+          Type: HttpApi
+          Properties: {ApiId: !Ref RelayApi, Path: /participants, Method: GET}
+        ParticipantsPost:
+          Type: HttpApi
+          Properties: {ApiId: !Ref RelayApi, Path: /participants, Method: POST}
+        ScheduleGet:
+          Type: HttpApi
+          Properties: {ApiId: !Ref RelayApi, Path: /schedule, Method: GET}
+        Generate:
+          Type: HttpApi
+          Properties: {ApiId: !Ref RelayApi, Path: /admin/generate, Method: POST}
+        SchedulePut:
+          Type: HttpApi
+          Properties: {ApiId: !Ref RelayApi, Path: /admin/schedule, Method: PUT}
+Outputs:
+  ApiBaseUrl:
+    Value: !Sub 'https://${RelayApi}.execute-api.${AWS::Region}.amazonaws.com'
