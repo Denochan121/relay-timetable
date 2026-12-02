@@ -1,33 +1,695 @@
-<!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>リレー時間割</title>
+
 <style>
-body{font-family:-apple-system,sans-serif;background:#f5f7fb;color:#263247;margin:0}header,main{max-width:900px;margin:auto;padding:18px}header{background:#eaf0ff}section{background:white;border:1px solid #e0e5ee;border-radius:14px;padding:16px;margin:14px 0}button{padding:10px 14px;border:0;border-radius:9px;background:#526fe5;color:white;font-weight:bold}input,select{padding:10px;border:1px solid #ccd5e2;border-radius:8px}label{display:inline-flex;gap:6px;align-items:center;padding:8px;border:1px solid #e0e5ee;border-radius:8px;margin:3px;font-size:13px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:5px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{background:#e9edf5;color:#334}.tabs button.active{background:#526fe5;color:white}.hidden{display:none}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px;border-bottom:1px solid #e0e5ee;text-align:left}.muted{color:#68758a;font-size:13px}.status{font-size:13px}
+* { box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, sans-serif;
+  background: #f5f7fb;
+  color: #263247;
+  margin: 0;
+}
+
+header, main {
+  max-width: 900px;
+  margin: auto;
+  padding: 18px;
+}
+
+header {
+  background: #eaf0ff;
+}
+
+section {
+  background: white;
+  border: 1px solid #e0e5ee;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 14px 0;
+}
+
+button {
+  padding: 11px 15px;
+  border: 0;
+  border-radius: 9px;
+  background: #526fe5;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 3px;
+}
+
+input, select {
+  padding: 10px;
+  border: 1px solid #ccd5e2;
+  border-radius: 8px;
+  max-width: 100%;
+}
+
+label {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid #e0e5ee;
+  border-radius: 8px;
+  margin: 3px;
+  font-size: 13px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 5px;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tabs button {
+  background: #e9edf5;
+  color: #334;
+}
+
+.tabs button.active {
+  background: #526fe5;
+  color: white;
+}
+
+.hidden { display: none; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+td, th {
+  padding: 8px;
+  border-bottom: 1px solid #e0e5ee;
+  text-align: left;
+}
+
+.muted {
+  color: #68758a;
+  font-size: 13px;
+}
+
+.status {
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+.day-title {
+  margin-top: 24px;
+}
+
 </style>
-<header><h1>🗓️ リレー時間割</h1><div>出演希望アンケート・自動時間割作成</div><small>2027年1月16日 9:00 ～ 1月17日 21:00（日本時間）</small></header>
+</head>
+
+<body>
+
+<header>
+  <h1>🗓️ リレー時間割</h1>
+  <div>出演希望アンケート・自動時間割作成</div>
+  <small>
+    2027年1月16日 9:00 ～ 1月17日 21:00（日本時間）
+  </small>
+</header>
+
 <main>
-<p class="muted">希望状況と完成時間割は全員に公開されます。個人情報や本名は入力しないでください。</p>
-<nav class="tabs"><button class="active" data-tab="entry">希望登録</button><button data-tab="overview">希望状況</button><button data-tab="schedule">完成時間割</button><button data-tab="admin">主催者</button></nav>
-<section id="entry"><h2>出演希望</h2><p>出演可能な時間をすべて選択してください（30分枠・1人1回）。</p><p><input id="name" maxlength="50" placeholder="配信者名"></p><h3>1月16日</h3><div id="d1" class="grid"></div><h3>1月17日</h3><div id="d2" class="grid"></div><p><button id="send">希望を送信</button></p><p id="entryMsg" class="status"></p></section>
-<section id="overview" class="hidden"><h2>希望状況</h2><div id="overviewData">読み込み中</div></section>
-<section id="schedule" class="hidden"><h2>完成時間割</h2><div id="scheduleData">読み込み中</div><p><button id="copy">時間割をコピー</button></p></section>
-<section id="admin" class="hidden"><h2>主催者メニュー</h2><p class="muted">主催者キーを入力してください。参加者には共有しないでください。</p><input id="adminKey" type="password" placeholder="主催者キー"><p><button id="generate">自動時間割を作成</button> <button id="editLoad">手動編集を読み込む</button></p><div id="editor"></div><p><button id="save">変更を保存</button></p><p id="adminMsg" class="status"></p></section>
+
+<p class="muted">
+希望状況と完成時間割は全員に公開されます。
+個人情報や本名は入力しないでください。
+</p>
+
+<nav class="tabs">
+  <button class="active" data-tab="entry">希望登録</button>
+  <button data-tab="overview">希望状況</button>
+  <button data-tab="schedule">完成時間割</button>
+  <button data-tab="admin">主催者</button>
+</nav>
+
+<section id="entry">
+
+<h2>出演希望</h2>
+
+<p>出演可能な時間をすべて選択してください（30分枠・1人1回）。</p>
+
+<p>
+<input id="name" maxlength="50" placeholder="配信者名">
+</p>
+
+<h3 class="day-title">1月16日</h3>
+<div id="d1" class="grid"></div>
+
+<h3 class="day-title">1月17日</h3>
+<div id="d2" class="grid"></div>
+
+<p>
+<button id="send">希望を送信</button>
+</p>
+
+<p id="entryMsg" class="status"></p>
+
+</section>
+
+<section id="overview" class="hidden">
+
+<h2>希望状況</h2>
+<div id="overviewData">読み込み中</div>
+
+</section>
+
+<section id="schedule" class="hidden">
+
+<h2>完成時間割</h2>
+
+<div id="scheduleData">読み込み中</div>
+
+<p>
+<button id="copy">時間割をコピー</button>
+</p>
+
+<p id="copyMsg" class="status"></p>
+
+</section>
+
+<section id="admin" class="hidden">
+
+<h2>主催者メニュー</h2>
+
+<p class="muted">
+主催者キーを入力してください。
+参加者には共有しないでください。
+</p>
+
+<input id="adminKey" type="password" placeholder="主催者キー">
+
+<p>
+<button id="generate">自動時間割を作成</button>
+<button id="editLoad">手動編集を読み込む</button>
+</p>
+
+<div id="editor"></div>
+
+<p>
+<button id="save">変更を保存</button>
+</p>
+
+<p id="adminMsg" class="status"></p>
+
+</section>
+
 </main>
+
 <script>
-const API='PASTE_API_GATEWAY_URL_HERE', START=new Date('2027-01-16T09:00:00+09:00'), N=72;
-const $=x=>document.getElementById(x), pad=n=>String(n).padStart(2,'0');
-const dt=i=>new Date(START.getTime()+i*1800000);
-const label=i=>{let a=dt(i),b=new Date(a.getTime()+1800000);return `${a.getMonth()+1}/${a.getDate()} ${pad(a.getHours())}:${pad(a.getMinutes())}〜${pad(b.getHours())}:${pad(b.getMinutes())}`};
-let chosen=new Set(), people=[], assignments=[];
-function api(path,opt={}){if(API.includes('PASTE_'))return Promise.reject(Error('API Gateway URLが未設定です。READMEを確認してください。'));return fetch(API+path,{...opt,headers:{'content-type':'application/json',...(opt.headers||{})}}).then(async r=>{let x=await r.json();if(!r.ok)throw Error(x.message||'通信エラー');return x;});}
-for(let i=0;i<N;i++){let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.onchange=()=>c.checked?chosen.add(i):chosen.delete(i);l.append(c,label(i));(dt(i).getDate()===16?$('d1'):$('d2')).append(l);}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hidden',s.id!==b.dataset.tab));document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.tab==='overview')loadOverview();if(b.dataset.tab==='schedule')loadSchedule();});
-$('send').onclick=async()=>{try{let name=$('name').value.trim();if(!name||!chosen.size)throw Error('名前と希望時間を入力してください。');await api('/participants',{method:'POST',body:JSON.stringify({name,availableSlots:[...chosen]})});$('entryMsg').textContent='送信しました！';}catch(e){$('entryMsg').textContent=e.message;}};
-async function loadOverview(){try{let d=await api('/participants');people=d.participants;let html='<table><tr><th>参加者</th><th>希望時間</th></tr>';for(let p of people)html+=`<tr><td>${safe(p.name)}</td><td>${p.availableSlots.sort((a,b)=>a-b).map(label).join('、')}</td></tr>`;$('overviewData').innerHTML=html+'</table>';}catch(e){$('overviewData').textContent=e.message;}}
-async function loadSchedule(){try{let d=await api('/schedule');assignments=d.assignments;let m=new Map(assignments.map(x=>[x.slotIndex,x.participantName]));$('scheduleData').innerHTML='<table><tr><th>時間</th><th>出演者</th></tr>'+Array.from({length:N},(_,i)=>`<tr><td>${label(i)}</td><td>${safe(m.get(i)||'（空き枠）')}</td></tr>`).join('')+'</table>';}catch(e){$('scheduleData').textContent=e.message;}}
-function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('generate').onclick=async()=>{try{let d=await api('/admin/generate',{method:'POST',headers:{'x-admin-key':$('adminKey').value},body:'{}'});$('adminMsg').textContent=`割当 ${d.assigned}人、未割当 ${d.unassigned}人`;}catch(e){$('adminMsg').textContent=e.message;}};
-$('editLoad').onclick=async()=>{try{await loadOverview();await loadSchedule();let m=new Map(assignments.map(x=>[x.slotIndex,x.participantId]));$('editor').innerHTML='<table><tr><th>時間</th><th>出演者</th></tr>'+Array.from({length:N},(_,i)=>`<tr><td>${label(i)}</td><td><select data-slot="${i}"><option value="">空き</option>${people.map(p=>`<option value="${p.id}" ${m.get(i)===p.id?'selected':''}>${safe(p.name)}</option>`).join('')}</select></td></tr>`).join('')+'</table>';}catch(e){$('adminMsg').textContent=e.message;}};
-$('save').onclick=async()=>{try{let a=[...$('editor').querySelectorAll('select')].filter(s=>s.value).map(s=>({slotIndex:+s.dataset.slot,participantId:s.value}));if(new Set(a.map(x=>x.participantId)).size!==a.length)throw Error('同じ人を複数枠に設定できません');await api('/admin/schedule',{method:'PUT',headers:{'x-admin-key':$('adminKey').value},body:JSON.stringify({assignments:a})});$('adminMsg').textContent='保存しました';}catch(e){$('adminMsg').textContent=e.message;}};
-$('copy').onclick=async()=>{await loadSchedule();let m=new Map(assignments.map(x=>[x.slotIndex,x.participantName]));await navigator.clipboard.writeText(Array.from({length:N},(_,i)=>label(i)+' '+(m.get(i)||'空き')).join('\n'));};
-</script></body></html>
+
+// ==================================
+// AWS API設定
+// ==================================
+
+// AWSデプロイ完了後にURLを設定します。
+// 現時点では変更しないでください。
+
+const API = 'PASTE_API_GATEWAY_URL_HERE';
+
+const START = new Date('2027-01-16T09:00:00+09:00');
+
+const N = 72;
+
+const $ = x => document.getElementById(x);
+
+const pad = n => String(n).padStart(2, '0');
+
+const dt = i => new Date(
+  START.getTime() + i * 1800000
+);
+
+const label = i => {
+  let a = dt(i);
+  let b = new Date(a.getTime() + 1800000);
+
+  return `${a.getMonth()+1}/${a.getDate()} ${pad(a.getHours())}:${pad(a.getMinutes())}〜${pad(b.getHours())}:${pad(b.getMinutes())}`;
+};
+
+let chosen = new Set();
+
+let people = [];
+
+let assignments = [];
+
+
+// ==================================
+// API通信
+// ==================================
+
+function api(path, opt = {}) {
+
+  if (API.includes('PASTE_')) {
+    return Promise.reject(
+      Error('API Gateway URLが未設定です。')
+    );
+  }
+
+  return fetch(API + path, {
+    ...opt,
+    headers: {
+      'content-type': 'application/json',
+      ...(opt.headers || {})
+    }
+  }).then(async r => {
+
+    let x = await r.json();
+
+    if (!r.ok) {
+      throw Error(x.message || '通信エラー');
+    }
+
+    return x;
+
+  });
+
+}
+
+
+// ==================================
+// 時間枠作成
+// ==================================
+
+for (let i = 0; i < N; i++) {
+
+  let l = document.createElement('label');
+
+  let c = document.createElement('input');
+
+  c.type = 'checkbox';
+
+  c.onchange = () => {
+
+    if (c.checked) {
+      chosen.add(i);
+    } else {
+      chosen.delete(i);
+    }
+
+  };
+
+  l.append(c, label(i));
+
+  (
+    dt(i).getDate() === 16
+      ? $('d1')
+      : $('d2')
+  ).append(l);
+
+}
+
+
+// ==================================
+// タブ切り替え
+// ==================================
+
+document.querySelectorAll('[data-tab]').forEach(b => {
+
+  b.onclick = () => {
+
+    document.querySelectorAll('main section')
+      .forEach(s => {
+        s.classList.toggle(
+          'hidden',
+          s.id !== b.dataset.tab
+        );
+      });
+
+    document.querySelectorAll('[data-tab]')
+      .forEach(x => {
+        x.classList.toggle('active', x === b);
+      });
+
+    if (b.dataset.tab === 'overview') {
+      loadOverview();
+    }
+
+    if (b.dataset.tab === 'schedule') {
+      loadSchedule();
+    }
+
+  };
+
+});
+
+
+// ==================================
+// 参加希望登録
+// ==================================
+
+$('send').onclick = async () => {
+
+  try {
+
+    let name = $('name').value.trim();
+
+    if (!name || !chosen.size) {
+      throw Error('名前と希望時間を入力してください。');
+    }
+
+    await api('/participants', {
+      method: 'POST',
+
+      body: JSON.stringify({
+        name: name,
+        availableSlots: [...chosen]
+      })
+
+    });
+
+    $('entryMsg').textContent =
+      '送信しました！';
+
+  } catch (e) {
+
+    $('entryMsg').textContent = e.message;
+
+  }
+
+};
+
+
+// ==================================
+// 希望状況取得
+// ==================================
+
+async function loadOverview() {
+
+  try {
+
+    let d = await api('/participants');
+
+    people = d.participants;
+
+    let html = `
+      <table>
+        <tr>
+          <th>参加者</th>
+          <th>希望時間</th>
+        </tr>
+    `;
+
+    for (let p of people) {
+
+      let slots = [...p.availableSlots]
+        .sort((a, b) => a - b);
+
+      html += `
+        <tr>
+          <td>${safe(p.name)}</td>
+          <td>${slots.map(label).join('、')}</td>
+        </tr>
+      `;
+
+    }
+
+    $('overviewData').innerHTML =
+      html + '</table>';
+
+  } catch (e) {
+
+    $('overviewData').textContent = e.message;
+
+  }
+
+}
+
+
+// ==================================
+// 完成時間割取得
+// ==================================
+
+async function loadSchedule() {
+
+  try {
+
+    let d = await api('/schedule');
+
+    assignments = d.assignments;
+
+    let m = new Map(
+      assignments.map(x => [
+        x.slotIndex,
+        x.participantName
+      ])
+    );
+
+    $('scheduleData').innerHTML = `
+      <table>
+        <tr>
+          <th>時間</th>
+          <th>出演者</th>
+        </tr>
+
+        ${Array.from({ length: N }, (_, i) => `
+          <tr>
+            <td>${label(i)}</td>
+            <td>${safe(m.get(i) || '（空き枠）')}</td>
+          </tr>
+        `).join('')}
+
+      </table>
+    `;
+
+  } catch (e) {
+
+    $('scheduleData').textContent = e.message;
+
+  }
+
+}
+
+
+// ==================================
+// HTML安全処理
+// ==================================
+
+function safe(s) {
+
+  return String(s).replace(
+    /[&<>"']/g,
+    c => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    }[c])
+  );
+
+}
+
+
+// ==================================
+// 自動時間割作成
+// ==================================
+
+$('generate').onclick = async () => {
+
+  try {
+
+    let d = await api('/admin/generate', {
+
+      method: 'POST',
+
+      headers: {
+        'x-admin-key': $('adminKey').value
+      },
+
+      body: '{}'
+
+    });
+
+    $('adminMsg').textContent =
+      `割当 ${d.assigned}人、未割当 ${d.unassigned}人`;
+
+    await loadSchedule();
+
+  } catch (e) {
+
+    $('adminMsg').textContent = e.message;
+
+  }
+
+};
+
+
+// ==================================
+// 手動編集読み込み
+// ==================================
+
+$('editLoad').onclick = async () => {
+
+  try {
+
+    await loadOverview();
+
+    await loadSchedule();
+
+    let m = new Map(
+      assignments.map(x => [
+        x.slotIndex,
+        x.participantId
+      ])
+    );
+
+    $('editor').innerHTML = `
+      <table>
+        <tr>
+          <th>時間</th>
+          <th>出演者</th>
+        </tr>
+
+        ${Array.from({ length: N }, (_, i) => {
+
+          let eligible = people.filter(p =>
+            p.availableSlots.map(Number).includes(i)
+          );
+
+          return `
+            <tr>
+              <td>${label(i)}</td>
+
+              <td>
+                <select data-slot="${i}">
+
+                  <option value="">空き</option>
+
+                  ${eligible.map(p => `
+                    <option
+                      value="${safe(p.participantId)}"
+                      ${m.get(i) === p.participantId ? 'selected' : ''}
+                    >
+                      ${safe(p.name)}
+                    </option>
+                  `).join('')}
+
+                </select>
+              </td>
+            </tr>
+          `;
+
+        }).join('')}
+
+      </table>
+    `;
+
+  } catch (e) {
+
+    $('adminMsg').textContent = e.message;
+
+  }
+
+};
+
+
+// ==================================
+// 手動時間割保存
+// ==================================
+
+$('save').onclick = async () => {
+
+  try {
+
+    let a = [
+      ...$('editor').querySelectorAll('select')
+    ]
+    .filter(s => s.value)
+    .map(s => ({
+      slotIndex: Number(s.dataset.slot),
+      participantId: s.value
+    }));
+
+    if (
+      new Set(a.map(x => x.participantId)).size
+      !== a.length
+    ) {
+      throw Error('同じ人を複数枠に設定できません');
+    }
+
+    await api('/admin/schedule', {
+
+      method: 'PUT',
+
+      headers: {
+        'x-admin-key': $('adminKey').value
+      },
+
+      body: JSON.stringify({
+        assignments: a
+      })
+
+    });
+
+    $('adminMsg').textContent =
+      '保存しました！';
+
+    await loadSchedule();
+
+  } catch (e) {
+
+    $('adminMsg').textContent = e.message;
+
+  }
+
+};
+
+
+// ==================================
+// 時間割コピー
+// ==================================
+
+$('copy').onclick = async () => {
+
+  try {
+
+    await loadSchedule();
+
+    let m = new Map(
+      assignments.map(x => [
+        x.slotIndex,
+        x.participantName
+      ])
+    );
+
+    let text = Array.from(
+      { length: N },
+      (_, i) =>
+        label(i) + ' ' + (m.get(i) || '空き')
+    ).join('\n');
+
+    await navigator.clipboard.writeText(text);
+
+    $('copyMsg').textContent =
+      '時間割をコピーしました！';
+
+  } catch (e) {
+
+    $('copyMsg').textContent =
+      'コピーできませんでした。';
+
+  }
+
+};
+
+</script>
+
+</body>
+</html>
